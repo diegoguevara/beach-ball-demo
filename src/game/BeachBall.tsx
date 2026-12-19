@@ -10,7 +10,7 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { GestureDetector, useManualGesture } from 'react-native-gesture-handler';
 import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
@@ -18,7 +18,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { colors } from '@/constants/colors';
 
 import { makeWorld, type World } from './physics';
-import { newRound, resizeRound, tapRound, tickRound } from './round';
+import { newRound, pauseRound, resizeRound, tapRound, tickRound } from './round';
 
 type Props = {
   onTaps: (taps: number) => void;
@@ -58,6 +58,19 @@ function Scene({ onTaps, onOver, roundKey, world }: Props & { world: World }) {
       });
     }
   }, [round, spin, roundKey, world]);
+
+  // Leaving the app must not cost the player the run.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        scheduleOnUI(() => {
+          'worklet';
+          round.set(pauseRound(round.get()));
+        });
+      }
+    });
+    return () => subscription.remove();
+  }, [round]);
 
   // Runs on the UI thread. React only hears about the end of the run.
   useFrameCallback(({ timeSincePreviousFrame }) => {

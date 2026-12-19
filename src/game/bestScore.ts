@@ -13,8 +13,13 @@ export async function loadBest(): Promise<number> {
   }
 }
 
+/** Keeps the stored score when it is higher. A failed read saves nothing, so it can't be lost. */
 export async function saveBest(score: number): Promise<void> {
   try {
+    const stored = Number(await AsyncStorage.getItem(KEY));
+    if (stored >= score) {
+      return;
+    }
     await AsyncStorage.setItem(KEY, String(score));
   } catch (error) {
     console.warn('Could not save the best score', error);

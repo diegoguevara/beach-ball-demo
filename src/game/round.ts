@@ -1,6 +1,6 @@
 import { canTap, kick, startBall, step, type Ball, type World } from './physics';
 
-export type Phase = 'ready' | 'playing' | 'over';
+export type Phase = 'ready' | 'playing' | 'paused' | 'over';
 
 export type Round = { phase: Phase; ball: Ball; taps: number; lastTapMs: number };
 
@@ -17,6 +17,12 @@ export function tapRound(round: Round, x: number, y: number, nowMs: number, worl
   }
   const ball = kick(round.ball, x, y, world);
   return ball ? { phase: 'playing', ball, taps: round.taps + 1, lastTapMs: nowMs } : round;
+}
+
+/** Holds the ball in place until the next tap on it. */
+export function pauseRound(round: Round): Round {
+  'worklet';
+  return round.phase === 'playing' ? { ...round, phase: 'paused' } : round;
 }
 
 /** Returns the same round when nothing is moving. */

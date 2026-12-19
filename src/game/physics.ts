@@ -45,7 +45,8 @@ export function step(ball: Ball, dtMs: number, world: World): { ball: Ball; land
 
   if (y < world.radius) {
     y = world.radius;
-    vy = Math.max(vy, 0);
+    // Bounce down, or fast taps could hold the ball against the top.
+    vy = Math.abs(vy) * WALL_BOUNCE;
   }
 
   const ground = world.floorY - world.radius;

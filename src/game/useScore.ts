@@ -14,16 +14,12 @@ export function useScore() {
   const [milestone, setMilestone] = useState<Milestone | null>(null);
 
   const bestSoFar = useRef(0);
-  const loaded = useRef(false);
 
   useEffect(() => {
     loadBest().then((stored) => {
-      loaded.current = true;
       if (stored >= bestSoFar.current) {
         bestSoFar.current = stored;
         setBest(stored);
-      } else {
-        saveBest(bestSoFar.current);
       }
     });
   }, []);
@@ -41,10 +37,7 @@ export function useScore() {
     if (taps > bestSoFar.current) {
       bestSoFar.current = taps;
       setBest(taps);
-      // Until the stored best is known, saving could replace a higher one.
-      if (loaded.current) {
-        saveBest(taps);
-      }
+      saveBest(taps);
     }
   }, []);
 
