@@ -4,6 +4,8 @@ A mini game for the time your servers are down. I once shipped one like it behin
 
 Tap the ball to keep it in the air. Hit it off center and it flies to the other side. The run ends when it touches the sand.
 
+<img src="docs/demo.gif" width="300" alt="A 14-tap run: the ball bounces around, confetti falls at 10 taps, and the score panel shows at the end">
+
 ## Stack
 
 - Expo SDK 58, React Native 0.88
